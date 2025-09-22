@@ -133,6 +133,7 @@ Actualmente, el sistema es un monolito donde cada tienda se comunica con el inve
 
 La nueva arquitectura es un sistema eventual y desacoplado, donde las tiendas se sincronizan con el inventario central mediante eventos (SQS/SNS). El inventario central (este backend) procesa los eventos y expone un API REST para usuarios finales y tiendas, permitiendo consultas y actualizaciones en tiempo real.
 
+![Diagrama arquitectura actual](img/inventarioArqPropuesta.png)
 
 ### Principales ventajas
 
