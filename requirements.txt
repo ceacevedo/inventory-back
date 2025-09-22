@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+httpx
+psycopg2-binary
+sqlalchemy
+pytest
+pytest-mock
+pytest-cov
+pydantic
+
+boto3

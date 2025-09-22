@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: inventory-back-ingress
+  namespace: inventory-app
+  annotations:
+    kubernetes.io/ingress.class: istio
+spec:
+  rules:
+    - host: inventory-back.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: inventory-back
+                port:
+                  number: 8000

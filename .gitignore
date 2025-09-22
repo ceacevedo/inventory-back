@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.env
+
+# Virtualenv
+venv/
+.env/
+.venv/
+
+# Pyenv
+.python-version
+
+# FastAPI/uvicorn
+*.log
+
+# Docker
+*.db
+*.sqlite3
+docker-compose.override.yml
+test.db
+
+# Postgres
+pgdata/
+
+# VSCode
+.vscode/
+
+# Tests
+
+# Pytest y cobertura
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Archivos de pruebas y reorganización
+tests/__pycache__/
+tests/*.pyc
+
+# Alembic/migraciones (si aplica)
+migrations/
+alembic/
+
+# K8s manifests
+*.yaml~
+
+# Otros
+.DS_Store
+.idea/
+
+# Build
+build/
+dist/
+*.egg-info/

@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: API Central de Inventario
+  description: API REST para gestionar el inventario centralizado de la organización y procesar actualizaciones desde tiendas vía eventos.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Desarrollo local
+  - url: https://inventory.example.com
+    description: Producción
+paths:
+  /items:
+    get:
+      summary: Consultar todos los items del inventario
+      responses:
+        "200":
+          description: Lista de items
+          content:
+            application/json:
+              example:
+                items:
+                  - id: 1
+                    sku: "SKU-001"
+                    nombre: "Laptop Lenovo"
+                    cantidad: 10
+                    tienda: "Sucursal Centro"
+                  - id: 2
+                    sku: "SKU-002"
+                    nombre: "Mouse Logitech"
+                    cantidad: 50
+                    tienda: "Sucursal Norte"
+    post:
+      summary: Crear un nuevo item en el inventario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemCreate"
+            example:
+              sku: "SKU-003"
+              nombre: "Teclado Redragon"
+              cantidad: 20
+              tienda: "Sucursal Sur"
+      responses:
+        "201":
+          description: Item creado
+          content:
+            application/json:
+              example:
+                id: 3
+                sku: "SKU-003"
+                nombre: "Teclado Redragon"
+                cantidad: 20
+                tienda: "Sucursal Sur"
+  /items/{item_id}:
+    get:
+      summary: Consultar un item por ID
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Detalle del item
+          content:
+            application/json:
+              example:
+                id: 1
+                sku: "SKU-001"
+                nombre: "Laptop Lenovo"
+                cantidad: 10
+                tienda: "Sucursal Centro"
+        "404":
+          description: Item no encontrado
+    put:
+      summary: Modificar un item existente
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemUpdate"
+            example:
+              cantidad: 15
+      responses:
+        "200":
+          description: Item actualizado
+          content:
+            application/json:
+              example:
+                id: 1
+                sku: "SKU-001"
+                nombre: "Laptop Lenovo"
+                cantidad: 15
+                tienda: "Sucursal Centro"
+        "404":
+          description: Item no encontrado
+    delete:
+      summary: Eliminar un item del inventario
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Item eliminado
+        "404":
+          description: Item no encontrado
+  /store:
+    get:
+      summary: Consultar todas las tiendas
+      responses:
+        "200":
+          description: Lista de tiendas
+          content:
+            application/json:
+              example:
+                stores:
+                  - id: 1
+                    nombre: "Sucursal Centro"
+                  - id: 2
+                    nombre: "Sucursal Norte"
+    post:
+      summary: Registrar una nueva tienda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreCreate"
+            example:
+              nombre: "Sucursal Sur"
+      responses:
+        "201":
+          description: Tienda creada
+          content:
+            application/json:
+              example:
+                id: 3
+                nombre: "Sucursal Sur"
+  /store/{store_id}/items:
+    get:
+      summary: Consultar items de una tienda específica
+      parameters:
+        - name: store_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lista de items de la tienda
+          content:
+            application/json:
+              example:
+                items:
+                  - id: 1
+                    sku: "SKU-001"
+                    nombre: "Laptop Lenovo"
+                    cantidad: 10
+                    tienda: "Sucursal Centro"
+    post:
+      summary: Agregar un item al inventario de una tienda
+      parameters:
+        - name: store_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemCreate"
+            example:
+              sku: "SKU-004"
+              nombre: "Monitor Samsung"
+              cantidad: 5
+      responses:
+        "201":
+          description: Item agregado a la tienda
+          content:
+            application/json:
+              example:
+                id: 4
+                sku: "SKU-004"
+                nombre: "Monitor Samsung"
+                cantidad: 5
+                tienda: "Sucursal Centro"
+  /inventory/sale:
+    post:
+      summary: Actualizar inventario por venta
+      description: Recibe un listado de items vendidos, cantidades y tiendas, y actualiza el inventario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaleUpdate"
+            example:
+              ventas:
+                - sku: "SKU-001"
+                  cantidad: 2
+                  tienda: "Sucursal Centro"
+                - sku: "SKU-002"
+                  cantidad: 1
+                  tienda: "Sucursal Norte"
+      responses:
+        "200":
+          description: Inventario actualizado por venta
+          content:
+            application/json:
+              example:
+                actualizado: true
+components:
+  schemas:
+    ItemCreate:
+      type: object
+      required:
+        - sku
+        - nombre
+        - cantidad
+        - tienda
+      properties:
+        sku:
+          type: string
+        nombre:
+          type: string
+        cantidad:
+          type: integer
+        tienda:
+          type: string
+    ItemUpdate:
+      type: object
+      properties:
+        nombre:
+          type: string
+        cantidad:
+          type: integer
+        tienda:
+          type: string
+    StoreCreate:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+    SaleUpdate:
+      type: object
+      required:
+        - ventas
+      properties:
+        ventas:
+          type: array
+          items:
+            type: object
+            required:
+              - sku
+              - cantidad
+              - tienda
+            properties:
+              sku:
+                type: string
+              cantidad:
+                type: integer
+              tienda:
+                type: string
