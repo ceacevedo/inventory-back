@@ -1,72 +1,3 @@
-## Pruebas opcionales: procesamiento de eventos con LocalStack
-
-El sistema puede funcionar tanto por API REST como de forma eventual procesando eventos desde una cola SQS. Para probar el flujo de eventos con LocalStack:
-
-
-### Pruebas de eventos con Docker Compose y LocalStack
-
-
-1. Levanta los servicios:
-	```bash
-	docker-compose up --build
-	```
-2. La cola SQS y dos eventos de prueba se crean automáticamente al iniciar LocalStack gracias al script `init_localstack.sh`.
-	**Importante:** Si es la primera vez que clonas el proyecto, asegúrate de dar permisos de ejecución al script:
-	```bash
-	chmod +x init_localstack.sh
-	```
-	Sin este permiso, LocalStack no podrá ejecutar el script y la cola/eventos no se crearán.
-	No necesitas crear la cola ni enviar mensajes manualmente: el consumidor procesará los eventos y mostrará el resultado en los logs.
-
-#### Ejemplo de envío de evento SQS para actualizar/crear inventario
-
-Para aumentar la cantidad de un SKU existente o crear uno nuevo para una tienda, envía un evento con el siguiente formato:
-
-```bash
-docker-compose exec localstack awslocal sqs send-message \
-	--queue-url http://localhost:4566/000000000000/inventory-events \
-	--message-body '{"tienda": "Tienda1", "items": [{"sku": "SKU-4", "cantidad": 10}]}'
-```
-
-El consumidor procesará el evento y hará PUT si el SKU existe, o POST si no existe para la tienda.
-
-Puedes alternar entre el uso de la API REST y el procesamiento eventual por eventos según la necesidad de cada tienda.
-## Variables de entorno para el consumidor SQS
-
-
-Para procesar eventos de inventario desde una cola SQS, define las siguientes variables en tu archivo `.env`:
-
-```
-SQS_QUEUE_URL=http://localhost:4566/000000000000/inventory-events
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=test
-AWS_SECRET_ACCESS_KEY=test
-# (Opcional) Para desarrollo local con LocalStack:
-SQS_ENDPOINT_URL=http://localhost:4566
-```
-
-`SQS_QUEUE_URL` es la URL de la cola SQS (puedes usar LocalStack para desarrollo local).
-`AWS_REGION` es la región AWS donde está la cola.
-`AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` son credenciales dummy necesarias para que boto3 se conecte a LocalStack.
-`SQS_ENDPOINT_URL` es opcional y solo debe usarse en desarrollo local con LocalStack. No la definas en producción.
-
-## Configuración de la variable DATABASE_URL
-
-Para que la aplicación funcione correctamente, debes definir la variable de entorno `DATABASE_URL` con la cadena de conexión de PostgreSQL. Ejemplo para desarrollo local y Docker Compose:
-
-```
-DATABASE_URL=postgresql://postgres:postgres@db:5432/inventory
-```
-
-Esta variable se puede definir en el archivo `.env` en la raíz del proyecto, el cual es leído automáticamente por Docker Compose.
-
-Si ejecutas la app fuera de Docker, usa:
-
-```
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/inventory
-```
-
-
 # API Central de Inventario
 
 ## Que soluciona el proyecto
@@ -249,3 +180,72 @@ En el archivo `prompts.md` se encuentran los prompts usados para que el asistent
 ## Análisis estático
 
 El proyecto fue analizado con Checkov y SonarQube para asegurar buenas prácticas en el código.
+
+## Pruebas opcionales: procesamiento de eventos con LocalStack
+
+El sistema puede funcionar tanto por API REST como de forma eventual procesando eventos desde una cola SQS. Para probar el flujo de eventos con LocalStack:
+
+
+### Pruebas de eventos con Docker Compose y LocalStack
+
+
+1. Levanta los servicios:
+	```bash
+	docker-compose up --build
+	```
+2. La cola SQS y dos eventos de prueba se crean automáticamente al iniciar LocalStack gracias al script `init_localstack.sh`.
+	**Importante:** Si es la primera vez que clonas el proyecto, asegúrate de dar permisos de ejecución al script:
+	```bash
+	chmod +x init_localstack.sh
+	```
+	Sin este permiso, LocalStack no podrá ejecutar el script y la cola/eventos no se crearán.
+	No necesitas crear la cola ni enviar mensajes manualmente: el consumidor procesará los eventos y mostrará el resultado en los logs.
+
+#### Ejemplo de envío de evento SQS para actualizar/crear inventario
+
+Para aumentar la cantidad de un SKU existente o crear uno nuevo para una tienda, envía un evento con el siguiente formato:
+
+```bash
+docker-compose exec localstack awslocal sqs send-message \
+	--queue-url http://localhost:4566/000000000000/inventory-events \
+	--message-body '{"tienda": "Tienda1", "items": [{"sku": "SKU-4", "cantidad": 10}]}'
+```
+
+El consumidor procesará el evento y hará PUT si el SKU existe, o POST si no existe para la tienda.
+
+Puedes alternar entre el uso de la API REST y el procesamiento eventual por eventos según la necesidad de cada tienda.
+## Variables de entorno para el consumidor SQS
+
+
+Para procesar eventos de inventario desde una cola SQS, define las siguientes variables en tu archivo `.env`:
+
+```
+SQS_QUEUE_URL=http://localhost:4566/000000000000/inventory-events
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=test
+AWS_SECRET_ACCESS_KEY=test
+# (Opcional) Para desarrollo local con LocalStack:
+SQS_ENDPOINT_URL=http://localhost:4566
+```
+
+`SQS_QUEUE_URL` es la URL de la cola SQS (puedes usar LocalStack para desarrollo local).
+`AWS_REGION` es la región AWS donde está la cola.
+`AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` son credenciales dummy necesarias para que boto3 se conecte a LocalStack.
+`SQS_ENDPOINT_URL` es opcional y solo debe usarse en desarrollo local con LocalStack. No la definas en producción.
+
+## Configuración de la variable DATABASE_URL
+
+Para que la aplicación funcione correctamente, debes definir la variable de entorno `DATABASE_URL` con la cadena de conexión de PostgreSQL. Ejemplo para desarrollo local y Docker Compose:
+
+```
+DATABASE_URL=postgresql://postgres:postgres@db:5432/inventory
+```
+
+Esta variable se puede definir en el archivo `.env` en la raíz del proyecto, el cual es leído automáticamente por Docker Compose.
+
+Si ejecutas la app fuera de Docker, usa:
+
+```
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/inventory
+```
+
